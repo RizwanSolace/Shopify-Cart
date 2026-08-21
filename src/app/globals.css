@@ -1,8 +1,14 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f4f0e8;
+  --foreground: #20201d;
+  --paper: #f8f5ef;
+  --ink: #20201d;
+  --muted: #706e66;
+  --line: #dcd6ca;
+  --coral: #db6048;
+  --teal: #185c5a;
 }
 
 @theme inline {
@@ -12,15 +18,17 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), sans-serif;
+}
+
+::selection {
+  background: #f2b6a8;
+  color: var(--ink);
+}
+
+.font-serif {
+  font-family: Georgia, "Times New Roman", serif;
 }
