@@ -12,6 +12,12 @@ export default function StoreHeader() {
             Studio Supply
           </span>
         </Link>
+          <Link
+            href="/account"
+            className="transition-colors hover:text-[var(--ink)]"
+          >
+            My Account
+          </Link>
 
         <nav className="flex items-center gap-5 text-sm font-medium text-[var(--muted)] sm:gap-8">
           <Link href="/" className="transition-colors hover:text-[var(--ink)]">
@@ -25,6 +31,7 @@ export default function StoreHeader() {
             <span className="flex h-7 w-7 items-center justify-center rounded-full border border-[var(--line)] bg-white text-xs text-[var(--ink)] transition-colors group-hover:border-[var(--ink)]">
               →
             </span>
+
           </Link>
         </nav>
       </div>
