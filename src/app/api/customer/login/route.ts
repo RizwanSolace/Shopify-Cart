@@ -54,12 +54,14 @@ export async function GET(request: Request) {
     const codeChallenge = generateCodeChallenge(codeVerifier);
 
     // Use the actual public origin that received this request
-    const requestUrl = new URL(request.url);
+    //const requestUrl = new URL(request.url);
     console.log("ENV APP URL:", process.env.NEXT_PUBLIC_APP_URL);
 console.log("REQUEST URL:", request.url);
 
+  // const callbackUrl =
+  // `${requestUrl.origin}/api/customer/callback`;
   const callbackUrl =
-  `${requestUrl.origin}/api/customer/callback`;
+  `${process.env.NEXT_PUBLIC_APP_URL}/api/customer/callback`;
       console.log("FINAL CALLBACK URL:", callbackUrl);
 
     console.log("========== SHOPIFY LOGIN ==========");

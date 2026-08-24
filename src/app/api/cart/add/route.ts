@@ -50,15 +50,20 @@ export async function POST(request: NextRequest) {
 
     return response;
   } catch (error) {
-    console.error("Add to cart error:", error);
+    console.error("========== ADD TO CART ERROR ==========");
+  console.error(error);
+  console.error("========================================");
 
-    return NextResponse.json(
-      {
-        error: "Unable to add product to cart",
-      },
-      {
-        status: 500,
-      }
-    );
+  return NextResponse.json(
+    {
+      error:
+        error instanceof Error
+          ? error.message
+          : String(error),
+    },
+    {
+      status: 500,
+    }
+  );
   }
 }
