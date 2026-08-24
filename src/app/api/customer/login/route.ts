@@ -59,7 +59,7 @@ export async function GET(request: Request) {
 console.log("REQUEST URL:", request.url);
 
   const callbackUrl =
-  `${process.env.NEXT_PUBLIC_APP_URL}/api/customer/callback`;
+  `${requestUrl.origin}/api/customer/callback`;
       console.log("FINAL CALLBACK URL:", callbackUrl);
 
     console.log("========== SHOPIFY LOGIN ==========");

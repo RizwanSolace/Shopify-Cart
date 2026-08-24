@@ -146,7 +146,7 @@ export default async function AccountPage() {
               </p>
 
               <a
-                href={`${process.env.NEXT_PUBLIC_APP_URL}/api/customer/login`}
+                href="/api/customer/login"
                 className="mt-8 inline-flex bg-[var(--coral)] px-6 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
               >
                 Sign in with Shopify
