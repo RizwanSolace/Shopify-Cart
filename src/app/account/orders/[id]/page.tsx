@@ -321,6 +321,22 @@ if (!order) {
           >
             ← Back to Orders
           </Link>
+          <div className="mt-6 flex flex-wrap gap-3">
+  <a
+    href={`/api/customer/orders/${id}/receipt`}
+    className="inline-flex border border-[var(--line)] px-5 py-3 text-sm font-semibold text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
+  >
+    Download Receipt
+  </a>
+
+  {/* <button
+    type="button"
+    onClick={() => window.print()}
+    className="inline-flex border border-[var(--line)] px-5 py-3 text-sm font-semibold text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
+  >
+    Print Receipt
+  </button> */}
+</div>
 
           <p className="mt-12 text-sm font-medium uppercase tracking-wider text-[var(--muted)]">
             Order
