@@ -109,6 +109,29 @@ console.log("=========================================");
     );
 
     const tokenData = await tokenResponse.json();
+    console.log("========== TOKEN DEBUG ==========");
+console.log("Token response keys:", Object.keys(tokenData));
+console.log("Has access_token:", !!tokenData.access_token);
+console.log("Has id_token:", !!tokenData.id_token);
+console.log("Has refresh_token:", !!tokenData.refresh_token);
+
+if (tokenData.id_token) {
+const [, payload] = tokenData.id_token.split(".");
+
+  const decodedPayload = JSON.parse(
+    Buffer.from(payload, "base64url").toString("utf8")
+  );
+
+  console.log("========== ID TOKEN CLAIMS ==========");
+  console.log("iss:", decodedPayload.iss);
+  console.log("aud:", decodedPayload.aud);
+  console.log("sub:", decodedPayload.sub);
+  console.log("nonce:", decodedPayload.nonce);
+  console.log("exp:", decodedPayload.exp);
+  console.log("iat:", decodedPayload.iat);
+  console.log("=====================================");
+}
+
 
     if (!tokenResponse.ok) {
       console.error("Shopify token error:", tokenData);
@@ -123,7 +146,7 @@ console.log("=========================================");
     }
 
     console.log("Shopify customer authentication successful");
-
+    
     // Redirect customer back to storefront
     // const response = NextResponse.redirect(
     //   new URL("/account", request.url)
@@ -134,6 +157,18 @@ console.log("=========================================");
     process.env.NEXT_PUBLIC_APP_URL!
   )
 );
+ response.cookies.set(
+  "shopify_customer_id_token",
+  tokenData.id_token,
+  {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: tokenData.expires_in || 3600,
+  }
+);
+
 
     // Store access token securely
     response.cookies.set(
@@ -147,6 +182,21 @@ console.log("=========================================");
         maxAge: tokenData.expires_in || 3600,
       }
     );
+   
+    // Store ID token for Shopify logout
+if (tokenData.id_token) {
+  response.cookies.set(
+    "shopify_customer_id_token",
+    tokenData.id_token,
+    {
+      httpOnly: true,
+      secure: true,
+      sameSite: "lax",
+      path: "/",
+      maxAge: tokenData.expires_in || 3600,
+    }
+  );
+}
 
     // Store refresh token if Shopify returned one
     if (tokenData.refresh_token) {

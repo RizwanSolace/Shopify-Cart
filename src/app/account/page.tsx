@@ -206,12 +206,12 @@ export default async function AccountPage() {
                   View Orders
                 </Link>
 
-                <Link
+                <a
                   href="/api/customer/logout"
                   className="inline-flex border border-[var(--line)] px-6 py-3 text-sm font-semibold text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
                 >
                   Logout
-                </Link>
+                </a>
 
               </div>
             </>
