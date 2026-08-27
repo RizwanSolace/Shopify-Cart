@@ -71,9 +71,11 @@ import { getProducts } from "@/lib/queries";
 import ProductCard from "@/components/ProductCard";
 import Link from "next/link";
 import StoreHeader from "@/components/StoreHeader";
+ export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const products = await getProducts();
+ 
 
   return (
     <main className="min-h-screen bg-[var(--background)]">
