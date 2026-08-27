@@ -5,11 +5,13 @@ import { useState } from "react";
 type AddToCartButtonProps = {
   merchandiseId: string;
   disabled?: boolean;
+  bundleGroup?: string;
 };
 
 export default function AddToCartButton({
   merchandiseId,
   disabled = false,
+  bundleGroup,
 }: AddToCartButtonProps) {
   const [loading, setLoading] = useState(false);
   const [added, setAdded] = useState(false);
@@ -27,6 +29,7 @@ export default function AddToCartButton({
         body: JSON.stringify({
           merchandiseId,
           quantity: 1,
+          bundleGroup,
         }),
       });
 

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getProductByHandle } from "@/lib/queries";
 import AddToCartButton from "@/components/AddToCartButton";
 import StoreHeader from "@/components/StoreHeader";
+//import { useState } from "react";
 
 type ProductPageProps = {
   params: Promise<{
@@ -14,6 +15,7 @@ export default async function ProductPage({
   params,
 }: ProductPageProps) {
   const { handle } = await params;
+  // const [bundleGroup] = useState(() => crypto.randomUUID());
 
   const product = await getProductByHandle(handle);
 
@@ -127,6 +129,7 @@ export default async function ProductPage({
             <AddToCartButton
               merchandiseId={product.variants.nodes[0].id}
               disabled={!product.availableForSale}
+             
             />
           </div>
         </div>

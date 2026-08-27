@@ -19,6 +19,12 @@ const PRODUCTS_QUERY = `
             currencyCode
           }
         }
+          variants(first: 1) {
+  nodes {
+    id
+    availableForSale
+  }
+}
       }
     }
   }
@@ -41,6 +47,12 @@ export async function getProducts() {
             currencyCode: string;
           };
         };
+         variants: {
+    nodes: Array<{
+      id: string;
+      availableForSale: boolean;
+    }>;
+  };
       }>;
     };
   }>(PRODUCTS_QUERY);
@@ -174,12 +186,73 @@ export async function getProductByHandle(handle: string) {
 
   return data.product;
 }
+// const CART_FIELDS = `
+//   id
+//   checkoutUrl
+//   totalQuantity
+
+//   cost {
+//     subtotalAmount {
+//     amount
+//     currencyCode
+//   }
+//     totalAmount {
+//       amount
+//       currencyCode
+//     }
+//   }
+//     discountAllocations(lineLevelOnly: true) {
+//   discountedAmount {
+//     amount
+//     currencyCode
+//   }
+//   title
+// }
+
+//   lines(first: 50) {
+//     nodes {
+//       id
+//       quantity
+//       attributes {
+//   key
+//   value
+// }
+
+//       merchandise {
+//         ... on ProductVariant {
+//           id
+//           title
+
+//           product {
+//             id
+//             title
+//             handle
+
+//             featuredImage {
+//               url
+//               altText
+//             }
+//           }
+
+//           price {
+//             amount
+//             currencyCode
+//           }
+//         }
+//       }
+//     }
+//   }
+// `;
 const CART_FIELDS = `
   id
   checkoutUrl
   totalQuantity
 
   cost {
+    subtotalAmount {
+      amount
+      currencyCode
+    }
     totalAmount {
       amount
       currencyCode
@@ -190,6 +263,30 @@ const CART_FIELDS = `
     nodes {
       id
       quantity
+
+      attributes {
+        key
+        value
+      }
+
+      cost {
+        subtotalAmount {
+          amount
+          currencyCode
+        }
+        totalAmount {
+          amount
+          currencyCode
+        }
+      }
+
+      discountAllocations(lineLevelOnly: false) {
+        discountedAmount {
+          amount
+          currencyCode
+        }
+        
+      }
 
       merchandise {
         ... on ProductVariant {
@@ -239,7 +336,8 @@ const CART_CREATE_MUTATION = `
 
 export async function createCart(
   merchandiseId: string,
-  quantity = 1
+  quantity = 1,
+  bundleGroup?: string
 ) {
   const data = await shopifyFetch<{
     cartCreate: {
@@ -300,6 +398,16 @@ export async function createCart(
         {
           merchandiseId,
           quantity,
+          ...(bundleGroup
+      ? {
+          attributes: [
+            {
+              key: "_bundle_group",
+              value: bundleGroup,
+            },
+          ],
+        }
+      : {}),
         },
       ],
     },
@@ -348,7 +456,8 @@ const CART_LINES_ADD_MUTATION = `
 export async function addToCart(
   cartId: string,
   merchandiseId: string,
-  quantity = 1
+  quantity = 1,
+    bundleGroup?: string
 ) {
   const data = await shopifyFetch<{
     cartLinesAdd: {
@@ -368,6 +477,7 @@ export async function addToCart(
           nodes: Array<{
             id: string;
             quantity: number;
+
 
             merchandise: {
               id: string;
@@ -409,8 +519,19 @@ export async function addToCart(
       {
         merchandiseId,
         quantity,
+        ...(bundleGroup
+          ? {
+              attributes: [
+                {
+                  key: "_bundle_group",
+                  value: bundleGroup,
+                },
+              ],
+            }
+          : {}),
       },
     ],
+
   });
 
   if (data.cartLinesAdd.userErrors.length > 0) {
@@ -435,6 +556,73 @@ const CART_QUERY = `
   }
 `;
 
+// export async function getCart(cartId: string) {
+//   const data = await shopifyFetch<{
+//     cart: {
+//       id: string;
+//       checkoutUrl: string;
+//       totalQuantity: number;
+
+//       cost: {
+//         subtotalAmount: {
+//     amount: string;
+//     currencyCode: string;
+//   };
+//         totalAmount: {
+//           amount: string;
+//           currencyCode: string;
+//         };
+        
+//       };
+//       discountAllocations: Array<{
+//   discountedAmount: {
+//     amount: string;
+//     currencyCode: string;
+//   };
+//   title: string;
+// }>;
+
+
+//       lines: {
+//         nodes: Array<{
+//           id: string;
+//           quantity: number;
+//                     attributes: Array<{
+//             key: string;
+//             value: string;
+//           }>;
+
+
+//           merchandise: {
+//             id: string;
+//             title: string;
+
+//             product: {
+//               id: string;
+//               title: string;
+//               handle: string;
+
+//               featuredImage: {
+//                 url: string;
+//                 altText: string | null;
+//               } | null;
+//             };
+
+//             price: {
+//               amount: string;
+//               currencyCode: string;
+//             };
+//           };
+//         }>;
+//       };
+//     } | null;
+//   }>(CART_QUERY, {
+//     cartId,
+//   });
+  
+
+//   return data.cart;
+// }
 export async function getCart(cartId: string) {
   const data = await shopifyFetch<{
     cart: {
@@ -443,6 +631,10 @@ export async function getCart(cartId: string) {
       totalQuantity: number;
 
       cost: {
+        subtotalAmount: {
+          amount: string;
+          currencyCode: string;
+        };
         totalAmount: {
           amount: string;
           currencyCode: string;
@@ -453,6 +645,30 @@ export async function getCart(cartId: string) {
         nodes: Array<{
           id: string;
           quantity: number;
+
+          attributes: Array<{
+            key: string;
+            value: string;
+          }>;
+
+          cost: {
+            subtotalAmount: {
+              amount: string;
+              currencyCode: string;
+            };
+            totalAmount: {
+              amount: string;
+              currencyCode: string;
+            };
+          };
+
+          discountAllocations: Array<{
+            discountedAmount: {
+              amount: string;
+              currencyCode: string;
+            };
+            
+          }>;
 
           merchandise: {
             id: string;
@@ -532,6 +748,10 @@ export async function updateCartLine(
           nodes: Array<{
             id: string;
             quantity: number;
+              attributes: Array<{
+    key: string;
+    value: string;
+  }>;
 
             merchandise: {
               id: string;

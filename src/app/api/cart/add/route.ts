@@ -5,7 +5,7 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
 
-    const { merchandiseId, quantity = 1 } = body;
+    const { merchandiseId, quantity = 1, bundleGroup, } = body;
 
     if (!merchandiseId) {
       return NextResponse.json(
@@ -27,13 +27,15 @@ export async function POST(request: NextRequest) {
       cart = await addToCart(
         existingCartId,
         merchandiseId,
-        quantity
+        quantity,
+        bundleGroup
       );
     } else {
       // No cart → create the first cart
       cart = await createCart(
         merchandiseId,
-        quantity
+        quantity,
+        bundleGroup
       );
     }
 
