@@ -48,6 +48,7 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 import StoreHeader from "@/components/StoreHeader";
+import EditProfileSection from "@/components/EditProfileSection";
 import DeleteAccountSection from "@/components/DeleteAccountSection";
 
 type Customer = {
@@ -64,6 +65,17 @@ export default async function AccountPage() {
   const accessToken = cookieStore.get(
     "shopify_customer_access_token"
   )?.value;
+  console.log("CUSTOMER TOKEN EXISTS:", !!accessToken);
+console.log(
+  "CUSTOMER TOKEN LENGTH:",
+  accessToken?.length
+);
+console.log(
+  "TOKEN PREFIX:",
+  accessToken?.slice(0, 20)
+);
+console.log("TOKEN LENGTH:", accessToken?.length);
+
 
   let customer: Customer | null = null;
   let isSignedIn = false;
@@ -112,6 +124,8 @@ export default async function AccountPage() {
         const result = await response.json();
         console.log("========== CUSTOMER ACCOUNT API ==========");
 console.log("GRAPHQL URL:", config.graphql_api);
+console.log("FIRST NAME:", customer?.firstName);
+console.log("LAST NAME:", customer?.lastName);
 console.log("API STATUS:", response.status);
 console.log("API OK:", response.ok);
 console.log("HAS ACCESS TOKEN:", !!accessToken);
@@ -203,6 +217,10 @@ console.log("==========================================");
                       }
                     </p>
                   </div>
+                  <EditProfileSection
+  firstName={customer?.firstName ?? ""}
+  lastName={customer?.lastName ?? ""}
+/>
 
                 </div>
               </div>
