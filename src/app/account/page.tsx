@@ -48,6 +48,7 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 import StoreHeader from "@/components/StoreHeader";
+import DeleteAccountSection from "@/components/DeleteAccountSection";
 
 type Customer = {
   firstName: string | null;
@@ -109,6 +110,16 @@ export default async function AccountPage() {
         );
 
         const result = await response.json();
+        console.log("========== CUSTOMER ACCOUNT API ==========");
+console.log("GRAPHQL URL:", config.graphql_api);
+console.log("API STATUS:", response.status);
+console.log("API OK:", response.ok);
+console.log("HAS ACCESS TOKEN:", !!accessToken);
+console.log(
+  "CUSTOMER API RESULT:",
+  JSON.stringify(result, null, 2)
+);
+console.log("==========================================");
 
         if (result.data?.customer) {
           customer = result.data.customer;
@@ -216,7 +227,10 @@ export default async function AccountPage() {
               </div>
             </>
           )}
+  {isSignedIn && <DeleteAccountSection />}           
+       
         </div>
+       
       </div>
     </main>
   );
