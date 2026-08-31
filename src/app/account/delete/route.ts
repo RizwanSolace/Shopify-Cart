@@ -68,37 +68,79 @@ async function getAdminAccessToken() {
     tokenResponse.headers.get("content-type")
   );
 
-  const tokenData =
-    await tokenResponse.json();
-    const rawBody =
-    await tokenResponse.text();
+  // const tokenData =
+  //   await tokenResponse.json();
+  //   const rawBody =
+  //   await tokenResponse.text();
  
-     console.log(
-    "ADMIN TOKEN RAW RESPONSE:",
+  //    console.log(
+  //   "ADMIN TOKEN RAW RESPONSE:",
+  //   rawBody.slice(0, 1000)
+  // );
+
+ 
+
+
+  // if (!tokenResponse.ok) {
+  //   console.error(
+  //     "SHOPIFY ADMIN TOKEN ERROR:",
+  //     tokenData
+  //   );
+
+  //   throw new Error(
+  //     "Unable to authenticate with Shopify Admin API."
+  //   );
+  // }
+
+  // if (!tokenData.access_token) {
+  //   throw new Error(
+  //     "Shopify did not return an Admin access token."
+  //   );
+  // }
+
+  // return tokenData.access_token as string;
+  const rawBody = await tokenResponse.text();
+
+console.log(
+  "ADMIN TOKEN RAW RESPONSE:",
+  rawBody.slice(0, 1000)
+);
+
+let tokenData: any;
+
+try {
+  tokenData = JSON.parse(rawBody);
+} catch {
+  console.error(
+    "SHOPIFY ADMIN TOKEN RETURNED NON-JSON:",
     rawBody.slice(0, 1000)
   );
 
- 
+  throw new Error(
+    `Shopify Admin token endpoint returned ${tokenResponse.status} with a non-JSON response.`
+  );
+}
 
+if (!tokenResponse.ok) {
+  console.error(
+    "SHOPIFY ADMIN TOKEN ERROR:",
+    tokenData
+  );
 
-  if (!tokenResponse.ok) {
-    console.error(
-      "SHOPIFY ADMIN TOKEN ERROR:",
-      tokenData
-    );
-
-    throw new Error(
+  throw new Error(
+    tokenData?.error_description ||
+      tokenData?.error ||
       "Unable to authenticate with Shopify Admin API."
-    );
-  }
+  );
+}
 
-  if (!tokenData.access_token) {
-    throw new Error(
-      "Shopify did not return an Admin access token."
-    );
-  }
+if (!tokenData.access_token) {
+  throw new Error(
+    "Shopify did not return an Admin access token."
+  );
+}
 
-  return tokenData.access_token as string;
+return tokenData.access_token as string;
 }
 
 export async function POST() {
