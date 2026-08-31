@@ -31,6 +31,14 @@ async function getAdminAccessToken() {
     );
   }
 
+  console.log("ADMIN TOKEN REQUEST");
+  console.log("STORE DOMAIN:", storeDomain);
+  console.log("CLIENT ID:", clientId);
+  console.log(
+    "CLIENT SECRET EXISTS:",
+    !!clientSecret
+  );
+
   const tokenResponse = await fetch(
     `https://${storeDomain}/admin/oauth/access_token`,
     {
@@ -50,9 +58,28 @@ async function getAdminAccessToken() {
       cache: "no-store",
     }
   );
+  console.log(
+    "ADMIN TOKEN STATUS:",
+    tokenResponse.status
+  );
+
+  console.log(
+    "ADMIN TOKEN CONTENT TYPE:",
+    tokenResponse.headers.get("content-type")
+  );
 
   const tokenData =
     await tokenResponse.json();
+    const rawBody =
+    await tokenResponse.text();
+ 
+     console.log(
+    "ADMIN TOKEN RAW RESPONSE:",
+    rawBody.slice(0, 1000)
+  );
+
+ 
+
 
   if (!tokenResponse.ok) {
     console.error(
@@ -121,7 +148,8 @@ export async function POST() {
      * 2. Discover Customer Account API
      * --------------------------------------------------
      */
-
+    
+  
     const discoveryResponse =
       await fetch(
         `https://${storeDomain}/.well-known/customer-account-api`,
@@ -129,6 +157,7 @@ export async function POST() {
           cache: "no-store",
         }
       );
+      
 
     if (!discoveryResponse.ok) {
       return NextResponse.json(

@@ -24,6 +24,7 @@ export default function DeleteAccountSection() {
 
       // const result = await response.json();
       const contentType = response.headers.get("content-type");
+      
 
 let result: any;
 
