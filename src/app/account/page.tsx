@@ -124,8 +124,7 @@ console.log("TOKEN LENGTH:", accessToken?.length);
         const result = await response.json();
         console.log("========== CUSTOMER ACCOUNT API ==========");
 console.log("GRAPHQL URL:", config.graphql_api);
-console.log("FIRST NAME:", customer?.firstName);
-console.log("LAST NAME:", customer?.lastName);
+
 console.log("API STATUS:", response.status);
 console.log("API OK:", response.ok);
 console.log("HAS ACCESS TOKEN:", !!accessToken);
