@@ -37,7 +37,11 @@ async function getAdminAccessToken() {
 
   // Never log the response body: successful responses contain the Admin token.
   const rawBody = await tokenResponse.text();
-  let tokenData: { access_token?: unknown; error?: unknown } | null = null;
+  let tokenData: {
+    access_token?: unknown;
+    error?: unknown;
+    error_description?: unknown;
+  } | null = null;
   try {
     const parsed: unknown = JSON.parse(rawBody);
     if (parsed && typeof parsed === "object") {
@@ -65,6 +69,22 @@ async function getAdminAccessToken() {
     const oauthError = knownErrors.find(
       (code) => code === tokenData?.error || code === htmlError
     ) ?? "unrecognized_oauth_error";
+    // Preserve the diagnostic description only in the server error. Redact
+    // credentials before truncation so a partial secret cannot reach the log.
+    let description = typeof tokenData?.error_description === "string"
+      ? tokenData.error_description
+      : "Shopify did not provide a JSON error_description.";
+    const sensitiveValues = [clientId, clientSecret, tokenData?.access_token];
+    for (const value of sensitiveValues) {
+      if (typeof value !== "string" || !value) continue;
+      for (const variant of [value, encodeURIComponent(value)]) {
+        description = description.split(variant).join("[REDACTED]");
+      }
+    }
+    description = description
+      .replace(/shp[a-z]{2}_[a-z0-9]+/gi, "[REDACTED]")
+      .replace(/[\r\n\t]/g, " ")
+      .slice(0, 500);
     if (
       tokenData?.error === "application_cannot_be_found" ||
       rawBody.includes("application_cannot_be_found")
@@ -79,7 +99,7 @@ async function getAdminAccessToken() {
     }
     throw new AdminAuthenticationError(
       `Shopify Admin token request failed (HTTP ${tokenResponse.status}, ${oauthError}). ` +
-        "Check the Admin app credentials, store installation and organization."
+        `Shopify description: ${description}`
     );
   }
 
