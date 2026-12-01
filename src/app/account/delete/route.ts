@@ -48,6 +48,23 @@ async function getAdminAccessToken() {
   }
 
   if (!tokenResponse.ok) {
+    // Only report recognized OAuth codes, never arbitrary response text or credentials.
+    const knownErrors = [
+      "application_cannot_be_found",
+      "invalid_client",
+      "invalid_request",
+      "unauthorized_client",
+      "unsupported_grant_type",
+      "invalid_scope",
+      "shop_not_permitted",
+      "app_not_installed",
+      "invalid_client_secret",
+      "access_denied",
+    ];
+    const htmlError = rawBody.match(/<title>\s*\d+\s*-\s*Oauth error ([a-z_]+)\s*<\/title>/i)?.[1];
+    const oauthError = knownErrors.find(
+      (code) => code === tokenData?.error || code === htmlError
+    ) ?? "unrecognized_oauth_error";
     if (
       tokenData?.error === "application_cannot_be_found" ||
       rawBody.includes("application_cannot_be_found")
@@ -61,7 +78,7 @@ async function getAdminAccessToken() {
       );
     }
     throw new AdminAuthenticationError(
-      `Shopify Admin token request failed (HTTP ${tokenResponse.status}). ` +
+      `Shopify Admin token request failed (HTTP ${tokenResponse.status}, ${oauthError}). ` +
         "Check the Admin app credentials, store installation and organization."
     );
   }
