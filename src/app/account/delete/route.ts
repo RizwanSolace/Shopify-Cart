@@ -3,144 +3,79 @@ import { NextResponse } from "next/server";
 
 const API_VERSION = "2026-07";
 
+class AdminAuthenticationError extends Error {}
+
 async function getAdminAccessToken() {
-  const storeDomain =
-    process.env.SHOPIFY_STORE_DOMAIN;
+  const storeDomain = process.env.SHOPIFY_STORE_DOMAIN?.trim();
+  // Customer Account OAuth credentials cannot authenticate an Admin API app.
+  const clientId = process.env.SHOPIFY_ADMIN_CLIENT_ID?.trim();
+  const clientSecret = process.env.SHOPIFY_ADMIN_CLIENT_SECRET?.trim();
 
-  const clientId =
-    process.env.SHOPIFY_CLIENT_ID;
-
-  const clientSecret =
-    process.env.SHOPIFY_CLIENT_SECRET;
-
-  if (!storeDomain) {
-    throw new Error(
-      "SHOPIFY_STORE_DOMAIN is not configured."
+  if (!storeDomain || !clientId || !clientSecret) {
+    throw new AdminAuthenticationError(
+      "Configure SHOPIFY_STORE_DOMAIN, SHOPIFY_ADMIN_CLIENT_ID and " +
+        "SHOPIFY_ADMIN_CLIENT_SECRET using the installed app's Dev Dashboard credentials."
     );
   }
-
-  if (!clientId) {
-    throw new Error(
-      "SHOPIFY_CLIENT_ID is not configured."
-    );
-  }
-
-  if (!clientSecret) {
-    throw new Error(
-      "SHOPIFY_CLIENT_SECRET is not configured."
-    );
-  }
-
-  console.log("ADMIN TOKEN REQUEST");
-  console.log("STORE DOMAIN:", storeDomain);
-  console.log("CLIENT ID:", clientId);
-  console.log(
-    "CLIENT SECRET EXISTS:",
-    !!clientSecret
-  );
 
   const tokenResponse = await fetch(
     `https://${storeDomain}/admin/oauth/access_token`,
     {
       method: "POST",
-
       headers: {
-        "Content-Type":
-          "application/x-www-form-urlencoded",
+        "Content-Type": "application/x-www-form-urlencoded",
+        Accept: "application/json",
       },
-
       body: new URLSearchParams({
         grant_type: "client_credentials",
         client_id: clientId,
         client_secret: clientSecret,
       }).toString(),
-
       cache: "no-store",
     }
   );
-  console.log(
-    "ADMIN TOKEN STATUS:",
-    tokenResponse.status
-  );
 
-  console.log(
-    "ADMIN TOKEN CONTENT TYPE:",
-    tokenResponse.headers.get("content-type")
-  );
-
-  // const tokenData =
-  //   await tokenResponse.json();
-  //   const rawBody =
-  //   await tokenResponse.text();
- 
-  //    console.log(
-  //   "ADMIN TOKEN RAW RESPONSE:",
-  //   rawBody.slice(0, 1000)
-  // );
-
- 
-
-
-  // if (!tokenResponse.ok) {
-  //   console.error(
-  //     "SHOPIFY ADMIN TOKEN ERROR:",
-  //     tokenData
-  //   );
-
-  //   throw new Error(
-  //     "Unable to authenticate with Shopify Admin API."
-  //   );
-  // }
-
-  // if (!tokenData.access_token) {
-  //   throw new Error(
-  //     "Shopify did not return an Admin access token."
-  //   );
-  // }
-
-  // return tokenData.access_token as string;
+  // Never log the response body: successful responses contain the Admin token.
   const rawBody = await tokenResponse.text();
+  let tokenData: { access_token?: unknown; error?: unknown } | null = null;
+  try {
+    const parsed: unknown = JSON.parse(rawBody);
+    if (parsed && typeof parsed === "object") {
+      tokenData = parsed;
+    }
+  } catch {
+    // Shopify can return an HTML OAuth error page instead of JSON.
+  }
 
-console.log(
-  "ADMIN TOKEN RAW RESPONSE:",
-  rawBody.slice(0, 1000)
-);
+  if (!tokenResponse.ok) {
+    if (
+      tokenData?.error === "application_cannot_be_found" ||
+      rawBody.includes("application_cannot_be_found")
+    ) {
+      throw new AdminAuthenticationError(
+        "Shopify Admin OAuth: application_cannot_be_found. Verify " +
+          "SHOPIFY_ADMIN_CLIENT_ID and SHOPIFY_ADMIN_CLIENT_SECRET are from " +
+          "the same Dev Dashboard app installed on SHOPIFY_STORE_DOMAIN, " +
+          "with the app and store in the same organization. " +
+          "Do not use the Customer Account API client ID."
+      );
+    }
+    throw new AdminAuthenticationError(
+      `Shopify Admin token request failed (HTTP ${tokenResponse.status}). ` +
+        "Check the Admin app credentials, store installation and organization."
+    );
+  }
 
-let tokenData: any;
+  if (
+    typeof tokenData?.access_token !== "string" ||
+    !tokenData.access_token.trim()
+  ) {
+    throw new AdminAuthenticationError(
+      "Shopify did not return a valid Admin access token."
+    );
+  }
 
-try {
-  tokenData = JSON.parse(rawBody);
-} catch {
-  console.error(
-    "SHOPIFY ADMIN TOKEN RETURNED NON-JSON:",
-    rawBody.slice(0, 1000)
-  );
-
-  throw new Error(
-    `Shopify Admin token endpoint returned ${tokenResponse.status} with a non-JSON response.`
-  );
-}
-
-if (!tokenResponse.ok) {
-  console.error(
-    "SHOPIFY ADMIN TOKEN ERROR:",
-    tokenData
-  );
-
-  throw new Error(
-    tokenData?.error_description ||
-      tokenData?.error ||
-      "Unable to authenticate with Shopify Admin API."
-  );
-}
-
-if (!tokenData.access_token) {
-  throw new Error(
-    "Shopify did not return an Admin access token."
-  );
-}
-
-return tokenData.access_token as string;
+  return tokenData.access_token;
 }
 
 export async function POST() {
@@ -487,7 +422,9 @@ export async function POST() {
     return NextResponse.json(
       {
         error:
-          error instanceof Error
+          error instanceof AdminAuthenticationError
+            ? "Account deletion is temporarily unavailable. Please contact the store."
+            : error instanceof Error
             ? error.message
             : "Something went wrong while deleting your account.",
       },
